@@ -1,0 +1,7 @@
+name: hybrid-pgvector
+settings:
+  retriever: hybrid
+  vector_backend: pgvector
+  keyword_backend: elasticsearch
+  embedding_provider: sentence-transformers
+  embedding_model: BAAI/bge-small-en-v1.5
