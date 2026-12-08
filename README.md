@@ -26,8 +26,10 @@ The architecture and phased plan are in [docs/architecture.md](docs/architecture
 | Conversation history, exact + semantic answer cache (Redis), corpus-versioned | done |
 | OpenTelemetry spans per stage, Langfuse export, token cost per query | done |
 | Evaluation on EnterpriseRAG-Bench (Recall@K, Precision@K, MRR, NDCG, RAGAS, DeepEval, latency, cost) | phase 4 |
-| Jira, Confluence, Slack, email, SharePoint connectors | phase 5 |
-| Angular frontend | phase 5 |
+| Jira, Confluence, Slack, email (IMAP, mbox/eml), SharePoint connectors with permission mapping | done |
+| Angular frontend: streaming chat with citation chips, sources panel, filters, documents, admin | done |
+
+![Chat with cited sources](docs/img/chat.png)
 
 ## Quick start (no external services)
 
@@ -38,6 +40,9 @@ make dev            # API on :8000 with in-memory stores, hash embeddings, extra
 ```
 
 Open http://localhost:8000/docs. The first account you register becomes admin.
+
+For the UI, in another terminal: `cd frontend && npm install && npx ng serve`, then open
+http://localhost:4200 (API calls are proxied to :8000).
 
 ## Full stack
 
@@ -76,6 +81,22 @@ Editors can only share documents with the public, themselves and groups they bel
 
 The answer cache is partitioned by access scope, filters and pipeline configuration, and is invalidated on
 every ingest or delete.
+
+## Connectors
+
+Copy `connectors.example.yaml` to `backend/connectors.yaml`, put secrets in environment variables, and trigger
+syncs from the Admin page or `POST /api/admin/connectors/<name>/sync`. Each connector keeps an incremental
+cursor and maps source permissions to ACLs:
+
+| Connector | Unit | Incremental by | Access mapping |
+| --- | --- | --- | --- |
+| Jira Cloud | issue with comments | `updated` (JQL) | project key via `acl_map` |
+| Confluence Cloud | page | `lastmodified` (CQL) | page read restrictions, else space via `acl_map` |
+| Slack | thread, or channel-day of loose messages | message `ts` per channel | private channel members by email; public channels to a configurable group |
+| Email (IMAP, mbox/.eml) | message | UID per folder | sender and recipients by email, plus mailbox owner, or a fixed ACL |
+| SharePoint / OneDrive | file (PDF, Word, HTML, text) | Graph delta link, including deletes | item permissions: users, groups, organization links |
+
+When a source item's permissions cannot be determined, connectors use a restrictive default group, never public.
 
 ## Configuration
 
