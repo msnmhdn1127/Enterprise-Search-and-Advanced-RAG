@@ -1,0 +1,84 @@
+# Enterprise Knowledge Intelligence Platform
+
+Hybrid retrieval-augmented generation over an organization's documents, tickets, wiki pages, chat and email,
+with document-level access control, source citations and a benchmark harness.
+
+```
+Connectors -> Parse -> Chunk -> Embed -> Index (Qdrant | pgvector, Elasticsearch, Postgres)
+Ask -> Cache -> Rewrite -> Hybrid retrieve (dense + BM25, RRF, ACL filter inside every query) -> Rerank -> Claude answer with [n] citations
+```
+
+The architecture and phased plan are in [docs/architecture.md](docs/architecture.md).
+
+## Status
+
+| Area | State |
+| --- | --- |
+| FastAPI backend, JWT auth, roles (viewer, editor, admin), document ACLs | done |
+| PDF, Word, HTML, Markdown, text, .eml parsing | done |
+| Chunking: fixed, recursive, sentence, semantic, markdown-aware | done |
+| Embeddings: Sentence Transformers (bge, e5, ...), offline hash embedder for tests | done |
+| Vector stores: Qdrant, pgvector, in-memory | done, integration-tested |
+| Keyword search: Elasticsearch BM25, in-memory BM25 | done, integration-tested |
+| Hybrid search (RRF or weighted), metadata filters, ACL filtering in-engine | done |
+| Query rewriting (Claude, heuristic), re-ranking (cross-encoder, lexical) | done |
+| Claude answers with streaming (SSE) and citations, extractive fallback | done |
+| Conversation history, exact + semantic answer cache (Redis), corpus-versioned | done |
+| OpenTelemetry spans per stage, Langfuse export, token cost per query | done |
+| Evaluation on EnterpriseRAG-Bench (Recall@K, Precision@K, MRR, NDCG, RAGAS, DeepEval, latency, cost) | phase 4 |
+| Jira, Confluence, Slack, email, SharePoint connectors | phase 5 |
+| Angular frontend | phase 5 |
+
+## Quick start (no external services)
+
+```bash
+make install        # venv + backend with dev extras
+make test           # unit and API tests
+make dev            # API on :8000 with in-memory stores, hash embeddings, extractive answers
+```
+
+Open http://localhost:8000/docs. The first account you register becomes admin.
+
+## Full stack
+
+```bash
+cp .env.example .env              # set ANTHROPIC_API_KEY and RAG_JWT_SECRET
+make services                     # Postgres+pgvector, Qdrant, Elasticsearch, Redis
+pip install -e "backend[ml,pgvector,observability]"
+make integration                  # contract tests against the real services
+make up                           # or run the API in Docker too
+docker compose -f deploy/docker-compose.yml --profile observability up -d   # Jaeger :16686, Langfuse :3000
+```
+
+For Claude on a dev machine you can also run `ant auth login` instead of setting `ANTHROPIC_API_KEY`.
+
+## API
+
+| Method | Path | Role | Purpose |
+| --- | --- | --- | --- |
+| POST | /api/auth/register, /api/auth/token | none | account, JWT |
+| GET | /api/auth/me | viewer | current user |
+| GET, PATCH | /api/admin/users | admin | roles and groups |
+| POST | /api/documents/upload | editor | multipart file + `acl` + `tags` |
+| POST | /api/documents/text | editor | raw text document |
+| GET, DELETE | /api/documents[/{id}] | viewer / editor | list (only readable docs), delete |
+| POST | /api/search | viewer | hybrid search with filters, returns chunks and per-stage timings |
+| POST | /api/chat | viewer | answer with citations; SSE stream (`meta`, `sources`, `delta`, `done`) or JSON |
+| GET, DELETE | /api/conversations[/{id}] | viewer | history |
+
+## Access control
+
+Each chunk stores an ACL such as `["group:engineering", "user:42"]` or `["public"]`. A user matches
+`public`, `user:<their id>` and `group:<each group>`. That set is passed as a filter into Qdrant, pgvector and
+Elasticsearch queries, so restricted chunks are never retrieved, ranked, cached for, or cited to a user without
+access. Admins follow ACLs too: being admin grants management rights, not read access to every document.
+Editors can only share documents with the public, themselves and groups they belong to.
+
+The answer cache is partitioned by access scope, filters and pipeline configuration, and is invalidated on
+every ingest or delete.
+
+## Configuration
+
+All settings are environment variables with the `RAG_` prefix; see `backend/app/core/config.py` and
+`.env.example`. Every retrieval component (chunker, embedder, vector store, retriever, fusion, reranker,
+rewriter, LLM) is selected by name, which is what the benchmark harness varies.
