@@ -1,0 +1,5 @@
+name: smoke-hybrid-lexical-rerank
+settings:
+  retriever: hybrid
+  reranker: lexical
+  embedding_provider: hash
