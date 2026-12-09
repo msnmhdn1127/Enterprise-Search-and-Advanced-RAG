@@ -1,0 +1,4 @@
+name: smoke-dense
+settings:
+  retriever: dense
+  embedding_provider: hash

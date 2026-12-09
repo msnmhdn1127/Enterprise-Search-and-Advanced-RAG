@@ -16,10 +16,10 @@ integration:  ## needs `make services`
 	cd backend && RAG_INTEGRATION=1 ../$(PY) -m pytest -q -m integration
 
 lint:
-	cd backend && ../$(VENV)/bin/ruff check app tests && ../$(VENV)/bin/ruff format --check app tests
+	cd backend && ../$(VENV)/bin/ruff check app tests ../eval && ../$(VENV)/bin/ruff format --check app tests ../eval
 
 fmt:
-	cd backend && ../$(VENV)/bin/ruff format app tests && ../$(VENV)/bin/ruff check --fix app tests
+	cd backend && ../$(VENV)/bin/ruff format app tests ../eval && ../$(VENV)/bin/ruff check --fix app tests ../eval
 
 services:
 	docker compose -f deploy/docker-compose.yml up -d postgres qdrant elasticsearch redis
@@ -29,3 +29,11 @@ up:
 
 down:
 	docker compose -f deploy/docker-compose.yml down
+
+BENCH ?= ../EnterpriseRAG-Bench
+bench-smoke:  ## offline harness check: hash embeddings, in-memory stores, 3,000 docs
+	$(PY) -m eval.run_benchmark --bench-root $(BENCH) --configs eval/configs/smoke/*.yaml --corpus-size 3000
+
+bench:  ## retrieval matrix with real embeddings (needs backend[ml])
+	$(PY) -m eval.run_benchmark --bench-root $(BENCH) --corpus-size 5000 \
+	  --configs eval/configs/bm25.yaml eval/configs/dense.yaml eval/configs/hybrid.yaml eval/configs/hybrid_rerank.yaml

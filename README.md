@@ -25,7 +25,7 @@ The architecture and phased plan are in [docs/architecture.md](docs/architecture
 | Claude answers with streaming (SSE) and citations, extractive fallback | done |
 | Conversation history, exact + semantic answer cache (Redis), corpus-versioned | done |
 | OpenTelemetry spans per stage, Langfuse export, token cost per query | done |
-| Evaluation on EnterpriseRAG-Bench (Recall@K, Precision@K, MRR, NDCG, RAGAS, DeepEval, latency, cost) | phase 4 |
+| Evaluation on EnterpriseRAG-Bench (Recall@K, Precision@K, MRR, NDCG, RAGAS, DeepEval, latency, cost) | done, see docs/benchmarks |
 | Jira, Confluence, Slack, email (IMAP, mbox/eml), SharePoint connectors with permission mapping | done |
 | Angular frontend: streaming chat with citation chips, sources panel, filters, documents, admin | done |
 
