@@ -36,7 +36,7 @@ observability = [
   "opentelemetry-instrumentation-fastapi>=0.46b0",
   "langfuse>=2.36",
 ]
-eval = ["ragas>=0.2", "deepeval>=1.0", "datasets>=2.19"]
+eval = ["ragas>=0.4", "deepeval>=4.0", "langchain-anthropic>=1.0"]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5"]
 
 [build-system]
