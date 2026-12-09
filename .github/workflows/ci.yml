@@ -17,8 +17,8 @@ jobs:
           cache: pip
           cache-dependency-path: backend/pyproject.toml
       - run: pip install -e ".[dev]"
-      - run: ruff check app tests
-      - run: ruff format --check app tests
+      - run: ruff check app tests ../eval
+      - run: ruff format --check app tests ../eval
       - run: pytest -q
 
   frontend:
