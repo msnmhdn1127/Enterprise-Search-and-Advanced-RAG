@@ -1,0 +1,5 @@
+name: hybrid-e5-base
+settings:
+  retriever: hybrid
+  embedding_provider: sentence-transformers
+  embedding_model: intfloat/e5-base-v2

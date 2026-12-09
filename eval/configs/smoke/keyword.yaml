@@ -1,0 +1,4 @@
+name: smoke-keyword
+settings:
+  retriever: keyword
+  embedding_provider: hash

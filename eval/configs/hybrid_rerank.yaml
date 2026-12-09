@@ -1,0 +1,7 @@
+name: hybrid-rrf-rerank
+settings:
+  retriever: hybrid
+  reranker: cross-encoder
+  reranker_model: BAAI/bge-reranker-base
+  embedding_provider: sentence-transformers
+  embedding_model: BAAI/bge-small-en-v1.5

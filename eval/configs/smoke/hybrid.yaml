@@ -1,0 +1,4 @@
+name: smoke-hybrid
+settings:
+  retriever: hybrid
+  embedding_provider: hash
