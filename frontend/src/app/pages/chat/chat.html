@@ -1,0 +1,101 @@
+<div class="layout">
+  <aside class="history">
+    <button class="primary new" (click)="newConversation()">New question</button>
+    <ul>
+      @for (c of conversations(); track c.id) {
+        <li [class.active]="c.id === conversationId()" (click)="open(c)">
+          <span class="title">{{ c.title }}</span>
+          <span class="date">{{ c.created_at | date: 'MMM d' }}</span>
+          <button class="icon" (click)="remove(c, $event)" aria-label="Delete conversation">×</button>
+        </li>
+      } @empty {
+        <li class="muted empty">No conversations yet</li>
+      }
+    </ul>
+  </aside>
+
+  <section class="thread">
+    <div class="messages" #scroller>
+      @if (!messages().length) {
+        <div class="intro">
+          <h2>Ask about anything your company has written down</h2>
+          <p class="muted">Answers cite the documents, tickets, pages, messages and emails they come from.
+            You only ever see sources you have access to.</p>
+        </div>
+      }
+      @for (m of messages(); track $index; let i = $index) {
+        <div class="msg" [class.user]="m.role === 'user'">
+          @if (m.role === 'user') {
+            <div class="bubble">{{ m.content }}</div>
+          } @else {
+            <div class="bubble assistant">
+              @if (m.pending && !m.content) {
+                <span class="muted">Searching…</span>
+              }
+              <app-answer [text]="m.content" [sources]="citedNumbers(m)" (cite)="showSource(i, $event)" />
+              @if (m.error) {
+                <p class="error">{{ m.error }}</p>
+              }
+              @if (!m.pending && (m.timings || m.cached)) {
+                <div class="meta">
+                  @if (m.cached) {
+                    <span class="badge">{{ m.cached }} cache hit</span>
+                  }
+                  @if (m.timings) {
+                    <span>{{ totalMs(m) | number: '1.0-0' }} ms</span>
+                  }
+                  @if (m.usage && m.usage.cost_usd) {
+                    <span>{{ m.usage.input_tokens + m.usage.output_tokens }} tokens · {{ m.usage.cost_usd | number: '1.4-4' }} USD</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="composer">
+      @if (showFilters()) {
+        <div class="filters">
+          @for (s of sourceOptions; track s) {
+            <label class="chip" [class.on]="selectedSources().includes(s)">
+              <input type="checkbox" [checked]="selectedSources().includes(s)" (change)="toggleSource(s)" /> {{ s }}
+            </label>
+          }
+          <label class="after">Updated after <input type="date" [(ngModel)]="createdAfter" /></label>
+        </div>
+      }
+      <div class="row">
+        <button class="icon filter-btn" [class.on]="showFilters() || selectedSources().length || createdAfter"
+                (click)="showFilters.set(!showFilters())" aria-label="Filters">⚲</button>
+        <textarea rows="2" [(ngModel)]="question" (keydown)="onKey($event)"
+                  placeholder="Ask a question. Enter to send, Shift+Enter for a new line."></textarea>
+        <button class="primary" (click)="ask()" [disabled]="busy() || !question.trim()">Ask</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="sources">
+    <h3>Sources</h3>
+    @for (s of panelSources(); track s.chunk_id) {
+      <article [id]="'source-' + s.n" [class.selected]="selected()?.n === s.n">
+        <header>
+          <span class="n">{{ s.n }}</span>
+          <span class="type">{{ s.source }}</span>
+        </header>
+        @if (s.uri && s.uri.startsWith('http')) {
+          <a [href]="s.uri" target="_blank" rel="noopener">{{ s.title }}</a>
+        } @else {
+          <strong>{{ s.title }}</strong>
+        }
+        @if (s.section) {
+          <div class="section">{{ s.section }}</div>
+        }
+        <p>{{ s.snippet }}</p>
+      </article>
+    } @empty {
+      <p class="muted">Sources for the latest answer appear here.</p>
+    }
+  </aside>
+</div>

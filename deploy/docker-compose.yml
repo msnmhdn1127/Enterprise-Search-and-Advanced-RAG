@@ -60,6 +60,11 @@ services:
       qdrant: {condition: service_started}
       redis: {condition: service_started}
 
+  web:
+    build: ../frontend
+    ports: ["4200:80"]
+    depends_on: [api]
+
   otel-collector:
     profiles: [observability]
     image: otel/opentelemetry-collector-contrib:0.111.0

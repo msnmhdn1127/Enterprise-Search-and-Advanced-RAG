@@ -1,0 +1,41 @@
+# Copy to backend/connectors.yaml (or set RAG_CONNECTORS_FILE). ${VAR} values come from the environment.
+# Trigger a sync: POST /api/admin/connectors/<name>/sync  (add ?full=true to ignore the saved cursor)
+
+support-jira:
+  type: jira
+  base_url: https://your-domain.atlassian.net
+  email: ${JIRA_EMAIL}
+  api_token: ${JIRA_API_TOKEN}
+  projects: [SUP, OPS]
+  acl_map:
+    SUP: [group:support, group:engineering]
+
+eng-wiki:
+  type: confluence
+  base_url: https://your-domain.atlassian.net/wiki
+  email: ${JIRA_EMAIL}
+  api_token: ${JIRA_API_TOKEN}
+  spaces: [ENG]
+  acl_map:
+    ENG: [group:engineering]
+
+slack:
+  type: slack
+  token: ${SLACK_BOT_TOKEN}
+  public_channel_acl: [group:all-employees]
+
+support-inbox:
+  type: imap
+  host: imap.gmail.com
+  username: support@your-domain.com
+  password: ${SUPPORT_IMAP_APP_PASSWORD}
+  folders: [INBOX]
+  acl: [group:support]        # shared mailbox: readable by the support group
+
+intranet:
+  type: sharepoint
+  tenant_id: ${MS_TENANT_ID}
+  client_id: ${MS_CLIENT_ID}
+  client_secret: ${MS_CLIENT_SECRET}
+  site_id: your-domain.sharepoint.com,00000000-0000-0000-0000-000000000000,00000000-0000-0000-0000-000000000000
+  organization_acl: [group:all-employees]
