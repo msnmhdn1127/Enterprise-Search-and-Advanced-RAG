@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     elasticsearch_index: str = "chunks"
     redis_url: str = "redis://localhost:6379/0"
 
+    # --- connectors ---
+    connectors_file: str | None = "connectors.yaml"
+
     # --- ingestion ---
     chunker: Literal["fixed", "recursive", "sentence", "semantic", "markdown"] = "recursive"
     chunk_size: int = 512  # characters for fixed/recursive, target size for others
