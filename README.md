@@ -29,6 +29,18 @@ The architecture and phased plan are in [docs/architecture.md](docs/architecture
 | Jira, Confluence, Slack, email (IMAP, mbox/eml), SharePoint connectors with permission mapping | done |
 | Angular frontend: streaming chat with citation chips, sources panel, filters, documents, admin | done |
 
+## Screenshots
+
+**Ask:** questions about the Acme Robotics employee handbook, answered with numbered citations and the matching source passage in the side panel.
+
+![Ask page answering handbook questions with citations](docs/img/ask-page.png)
+
+**Documents:** upload files with access rules and tags, and see each document's source, access level, chunk count and last update.
+
+![Documents page listing the indexed handbook](docs/img/documents-page.png)
+
+**Chat with cited sources** across several document types.
+
 ![Chat with cited sources](docs/img/chat.png)
 
 ## Quick start (no external services)
