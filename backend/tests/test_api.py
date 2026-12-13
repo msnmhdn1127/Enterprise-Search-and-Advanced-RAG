@@ -1,5 +1,8 @@
 import json
 
+from fastapi.testclient import TestClient
+
+from app.main import create_app
 from tests.conftest import login
 from tests.fixtures import make_pdf
 
@@ -29,6 +32,22 @@ def test_token_pasted_with_prefix_quotes_or_json_is_accepted(client):
         r = client.get("/api/auth/me", headers={"Authorization": f"Bearer {pasted}"})
         assert r.status_code == 200, pasted
     assert client.get("/api/auth/me", headers={"Authorization": "Bearer not-a-jwt"}).status_code == 401
+
+
+def test_restart_with_memory_index_lets_documents_be_reindexed(settings):
+    body = {"title": "Stock options", "text": "All employees receive stock options that vest over 4 years.", "acl": []}
+    question = {"question": "How do stock options vest?", "stream": False, "use_cache": False}
+    with TestClient(create_app(settings)) as c:
+        c.post("/api/auth/register", json={"email": "admin@corp.com", "password": "password123"})
+        h = login(c, "admin@corp.com")
+        assert c.post("/api/documents/text", headers=h, json=body).json()["status"] == "created"
+        assert "4 years" in c.post("/api/chat", headers=h, json=question).json()["answer"]
+    # A new process: the in-memory index is empty again, but users and the metadata database survive.
+    with TestClient(create_app(settings)) as c:
+        h = login(c, "admin@corp.com")
+        assert c.get("/api/documents", headers=h).json() == []
+        assert c.post("/api/documents/text", headers=h, json=body).json()["status"] == "created"
+        assert "4 years" in c.post("/api/chat", headers=h, json=question).json()["answer"]
 
 
 def test_viewers_cannot_ingest_and_editors_cannot_overgrant(client, users):
