@@ -29,6 +29,18 @@ The architecture and phased plan are in [docs/architecture.md](docs/architecture
 | Jira, Confluence, Slack, email (IMAP, mbox/eml), SharePoint connectors with permission mapping | done |
 | Angular frontend: streaming chat with citation chips, sources panel, filters, documents, admin | done |
 
+## Screenshots
+
+**Ask:** questions about the Acme Robotics employee handbook, answered with numbered citations and the matching source passage in the side panel.
+
+![Ask page answering handbook questions with citations](docs/img/ask-page.png)
+
+**Documents:** upload files with access rules and tags, and see each document's source, access level, chunk count and last update.
+
+![Documents page listing the indexed handbook](docs/img/documents-page.png)
+
+**Chat with cited sources** across several document types.
+
 ![Chat with cited sources](docs/img/chat.png)
 
 ## Quick start (no external services)
@@ -56,6 +68,34 @@ docker compose -f deploy/docker-compose.yml --profile observability up -d   # Ja
 ```
 
 For Claude on a dev machine you can also run `ant auth login` instead of setting `ANTHROPIC_API_KEY`.
+
+## Evaluation
+
+The harness in `eval/run_benchmark.py` indexes a corpus, runs each retrieval configuration in `eval/configs/`, and
+reports Recall@K, Precision@K, Hit@K, MRR, NDCG and latency; with `--generate --judge` it also has Claude answer and
+scores correctness, completeness, faithfulness and cost per query (RAGAS and DeepEval with `--ragas --deepeval`).
+Results go to `eval/results/<timestamp>/` (`report.md`, `summary.json`, per-question JSONL).
+
+**Golden set on the Acme handbook** ([eval/golden/acme](eval/golden/acme)), 8 documents and 12 questions:
+
+```bash
+make bench-acme       # offline, seconds
+make bench-acme-ml    # real embeddings and cross-encoder (pip install -e "backend[ml]")
+```
+
+| Config | Hit@1 | Recall@5 | Recall@10 | MRR |
+| --- | --- | --- | --- | --- |
+| Dense (hash embedder) | 0.75 | 0.92 | 1.00 | 0.83 |
+| Hybrid, RRF (hash + BM25) | 0.83 | 0.92 | 1.00 | 0.89 |
+| Hybrid + lexical rerank | 0.92 | 0.92 | 1.00 | 0.93 |
+| BM25 only | 0.92 | 0.92 | 0.92 | 0.92 |
+
+These numbers come from the **offline hash embedder**, not a real embedding model, so they check the pipeline rather
+than embedding quality; details in [docs/benchmarks/2026-12-13-acme-handbook-smoke.md](docs/benchmarks/2026-12-13-acme-handbook-smoke.md).
+The same folder layout works for your own documents and questions.
+
+**EnterpriseRAG-Bench** (511,962 documents, 500 questions): `make bench-smoke` and `make bench`; setup and metric
+definitions in [docs/benchmarks](docs/benchmarks/README.md).
 
 ## API
 

@@ -1,0 +1,2 @@
+1. Company Overview
+Acme Robotics was founded in 2014 in Austin, Texas, and builds warehouse automation robots. The flagship product is the **Rover X2**, an autonomous picking robot. As of 2026 the company has 820 employees across three offices: Austin (HQ), Toronto, and Berlin. The CEO is Dana Whitfield and the CTO is Raj Malhotra.

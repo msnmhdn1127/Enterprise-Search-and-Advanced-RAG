@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
+
+from sqlalchemy import delete, func, select
 
 from app.cache.semantic import AnswerCache, build_cache
 from app.core.config import Settings
@@ -13,12 +16,15 @@ from app.generation.chat import ChatService
 from app.ingestion.chunking import build_chunker
 from app.ingestion.pipeline import IngestionPipeline, IngestResult
 from app.memory.history import ConversationStore
+from app.models.db import Document
 from app.models.domain import SourceDocument
 from app.retrieval.rerank import build_reranker
 from app.retrieval.rewrite import build_rewriter
 from app.retrieval.search import SearchService
 from app.stores.base import KeywordStore, VectorStore
 from app.stores.factory import build_keyword_store, build_vector_store
+
+log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -54,6 +60,27 @@ class Container:
         await self.db.create_all()
         await self.vectors.ensure(self.embedder.dim)
         await self.keywords.ensure()
+        await self._drop_records_of_lost_index()
+
+    async def _drop_records_of_lost_index(self) -> None:
+        """In-memory stores start empty, but document rows persist in the metadata database.
+
+        Without this, a restart (including every ``--reload``) leaves documents listed but unsearchable, and
+        re-uploading them is skipped as "unchanged", so chat answers "could not find" until the database is
+        deleted. Dropping the stale rows keeps the document list truthful and lets a re-upload index again.
+        """
+        if self.settings.vector_backend != "memory" and self.settings.keyword_backend != "memory":
+            return
+        async with self.db.sessionmaker() as s:
+            stale = (await s.execute(select(func.count()).select_from(Document))).scalar_one()
+            if stale:
+                await s.execute(delete(Document))
+                await s.commit()
+                log.warning(
+                    "in-memory search index starts empty: removed %d document record(s) from a previous run; "
+                    "upload them again, or use Qdrant/pgvector and Elasticsearch to keep documents across restarts",
+                    stale,
+                )
 
     async def stop(self) -> None:
         await self.vectors.close()

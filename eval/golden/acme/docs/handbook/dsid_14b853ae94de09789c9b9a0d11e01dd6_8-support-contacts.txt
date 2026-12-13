@@ -1,0 +1,4 @@
+8. Support Contacts
+- HR questions: hr@acme-robotics.example
+- IT helpdesk: Slack channel #it-help, or extension 4357
+- Payroll: payroll@acme-robotics.example
