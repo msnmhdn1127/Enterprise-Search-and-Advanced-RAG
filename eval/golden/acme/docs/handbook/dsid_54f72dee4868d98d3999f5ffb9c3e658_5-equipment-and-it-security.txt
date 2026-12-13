@@ -1,0 +1,6 @@
+5. Equipment and IT Security
+- Every employee receives a laptop (MacBook Pro or ThinkPad X1) that is refreshed every 3 years.
+- Passwords must be at least 14 characters and are managed in 1Password.
+- Multi-factor authentication is mandatory for all company systems.
+- Report lost or stolen devices to security@acme-robotics.example within **1 hour**.
+- Customer data must never be stored on personal devices or in personal cloud storage.
