@@ -1,7 +1,7 @@
 VENV ?= .venv
 PY := $(VENV)/bin/python
 
-.PHONY: install dev test lint fmt services up down integration
+.PHONY: install dev test lint fmt services up down integration bench-smoke bench bench-acme bench-acme-ml
 
 install:
 	python3 -m venv $(VENV) && $(PY) -m pip install -U pip && $(PY) -m pip install -e "backend[dev]"
@@ -36,4 +36,12 @@ bench-smoke:  ## offline harness check: hash embeddings, in-memory stores, 3,000
 
 bench:  ## retrieval matrix with real embeddings (needs backend[ml])
 	$(PY) -m eval.run_benchmark --bench-root $(BENCH) --corpus-size 5000 \
+	  --configs eval/configs/bm25.yaml eval/configs/dense.yaml eval/configs/hybrid.yaml eval/configs/hybrid_rerank.yaml
+
+ACME := --bench-root eval/golden/acme/docs --questions-file eval/golden/acme/questions.jsonl --corpus-size 0
+bench-acme:  ## golden set on the Acme handbook, offline (hash embeddings), seconds
+	$(PY) -m eval.run_benchmark $(ACME) --configs eval/configs/smoke/*.yaml
+
+bench-acme-ml:  ## same set with real embeddings and the cross-encoder (needs backend[ml] and Hugging Face access)
+	$(PY) -m eval.run_benchmark $(ACME) \
 	  --configs eval/configs/bm25.yaml eval/configs/dense.yaml eval/configs/hybrid.yaml eval/configs/hybrid_rerank.yaml

@@ -1,0 +1,4 @@
+2. Working Hours and Remote Work
+- Core hours are 10:00 to 15:00 local time, Monday to Friday.
+- Employees may work remotely up to **3 days per week**. Engineering teams must be on site on Tuesdays for sprint planning.
+- Fully remote arrangements require approval from a VP and HR.

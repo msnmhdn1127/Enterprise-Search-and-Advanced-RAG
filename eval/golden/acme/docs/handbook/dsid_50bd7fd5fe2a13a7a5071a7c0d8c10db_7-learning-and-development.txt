@@ -1,0 +1,3 @@
+7. Learning and Development
+- Each employee has a learning budget of **$2,000 per year** for courses, books, and conferences.
+- Engineers may spend every other Friday afternoon on "Innovation Time" projects.
