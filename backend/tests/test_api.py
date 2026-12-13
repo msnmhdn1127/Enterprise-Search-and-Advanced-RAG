@@ -17,6 +17,20 @@ def test_first_user_is_admin_and_auth_required(client):
     assert client.post("/api/auth/token", json={"email": "first@corp.com", "password": "wrongpass"}).status_code == 401
 
 
+def test_token_pasted_with_prefix_quotes_or_json_is_accepted(client):
+    client.post("/api/auth/register", json={"email": "paste@corp.com", "password": "password123"})
+    token = login(client, "paste@corp.com")["Authorization"].split(" ", 1)[1]
+    for pasted in (
+        token,
+        f"Bearer {token}",
+        f'"{token}"',
+        json.dumps({"access_token": token, "token_type": "bearer"}),
+    ):
+        r = client.get("/api/auth/me", headers={"Authorization": f"Bearer {pasted}"})
+        assert r.status_code == 200, pasted
+    assert client.get("/api/auth/me", headers={"Authorization": "Bearer not-a-jwt"}).status_code == 401
+
+
 def test_viewers_cannot_ingest_and_editors_cannot_overgrant(client, users):
     body = {"title": "x", "text": "hello", "acl": []}
     assert client.post("/api/documents/text", headers=users["sales"], json=body).status_code == 403
