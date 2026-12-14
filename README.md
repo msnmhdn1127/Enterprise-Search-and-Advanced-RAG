@@ -143,3 +143,7 @@ When a source item's permissions cannot be determined, connectors use a restrict
 All settings are environment variables with the `RAG_` prefix; see `backend/app/core/config.py` and
 `.env.example`. Every retrieval component (chunker, embedder, vector store, retriever, fusion, reranker,
 rewriter, LLM) is selected by name, which is what the benchmark harness varies.
+
+## License
+
+Released under the [MIT License](LICENSE).
