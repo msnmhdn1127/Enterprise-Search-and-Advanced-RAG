@@ -1,6 +1,7 @@
 [project]
 name = "enterprise-rag-platform"
 version = "0.1.0"
+license = "MIT"
 description = "Enterprise Knowledge Intelligence Platform: hybrid RAG over organizational knowledge"
 requires-python = ">=3.11"
 dependencies = [
@@ -40,7 +41,7 @@ eval = ["ragas>=0.4", "deepeval>=4.0", "langchain-anthropic>=1.0"]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5"]
 
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
